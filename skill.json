@@ -1,0 +1,132 @@
+{
+  "name": "gcc-meeting-assistant",
+  "version": "1.0.0",
+  "description": "GCC 智能会议纪要助手 - 自动提取决策、任务分配、定时提醒",
+  "author": {
+    "name": "maxbay",
+    "email": "xcbai25@stu.pku.edu.cn"
+  },
+  "license": "MIT",
+  "keywords": [
+    "gcc",
+    "meeting",
+    "workflow",
+    "automation",
+    "minutes",
+    "task-management"
+  ],
+  "categories": [
+    "productivity",
+    "workflow"
+  ],
+  "entry": "src/index.py",
+  "tools": [
+    {
+      "name": "process_meeting",
+      "description": "处理会议内容，生成结构化会议纪要",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "会议原始内容"
+          },
+          "title": {
+            "type": "string",
+            "description": "会议标题"
+          },
+          "participants": {
+            "type": "array",
+            "description": "参会人员列表",
+            "items": {"type": "string"}
+          }
+        },
+        "required": ["content"]
+      }
+    },
+    {
+      "name": "get_tasks",
+      "description": "获取任务列表",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "任务状态筛选",
+            "enum": ["all", "pending", "overdue"],
+            "default": "pending"
+          }
+        }
+      }
+    },
+    {
+      "name": "complete_task",
+      "description": "标记任务完成",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "description": "任务ID"
+          }
+        },
+        "required": ["task_id"]
+      }
+    },
+    {
+      "name": "generate_report",
+      "description": "生成周报或日报",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "报告类型",
+            "enum": ["daily", "weekly"],
+            "default": "weekly"
+          }
+        }
+      }
+    },
+    {
+      "name": "create_github_issues",
+      "description": "为会议任务创建 GitHub Issues",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "meeting_id": {
+            "type": "string",
+            "description": "会议ID"
+          }
+        },
+        "required": ["meeting_id"]
+      }
+    }
+  ],
+  "config": {
+    "llm_provider": {
+      "type": "string",
+      "description": "LLM 提供商 (openai/anthropic/rule_based)",
+      "default": "rule_based"
+    },
+    "openai_api_key": {
+      "type": "string",
+      "description": "OpenAI API Key",
+      "required": false
+    },
+    "github_token": {
+      "type": "string",
+      "description": "GitHub Token",
+      "required": false
+    },
+    "github_repo": {
+      "type": "string",
+      "description": "GitHub 仓库 (owner/repo)",
+      "required": false
+    }
+  },
+  "dependencies": {
+    "python": ">=3.8",
+    "packages": []
+  }
+}
