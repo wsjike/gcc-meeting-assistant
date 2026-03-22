@@ -151,21 +151,30 @@ def cmd_complete(args):
 
 
 def cmd_report(args):
-    """生成周报"""
+    """生成报告（日报或周报）"""
     db = Database()
     
-    # 计算本周开始时间
-    today = datetime.now()
-    week_start = today - timedelta(days=today.weekday())
+    if args.type == 'daily':
+        # 生成日报
+        from reminder import ReminderSystem
+        reminder = ReminderSystem()
+        reminder.db = db
+        report_content = reminder.get_daily_report()
+        report_type = "日报"
+    else:
+        # 生成周报
+        today = datetime.now()
+        week_start = today - timedelta(days=today.weekday())
+        report = db.get_weekly_report_data(week_start)
+        report_content = report.to_markdown()
+        report_type = "周报"
     
-    report = db.get_weekly_report_data(week_start)
-    
-    print(report.to_markdown())
+    print(report_content)
     
     if args.output:
         with open(args.output, 'w', encoding='utf-8') as f:
-            f.write(report.to_markdown())
-        print(f"\n💾 周报已保存到: {args.output}")
+            f.write(report_content)
+        print(f"\n💾 {report_type}已保存到: {args.output}")
 
 
 def cmd_search(args):
@@ -247,8 +256,10 @@ def main():
     complete_parser.add_argument('task_id', help='任务ID')
     
     # report 命令
-    report_parser = subparsers.add_parser('report', help='生成周报')
+    report_parser = subparsers.add_parser('report', help='生成周报或日报')
     report_parser.add_argument('-o', '--output', help='输出文件路径')
+    report_parser.add_argument('-t', '--type', choices=['daily', 'weekly'], 
+                               default='weekly', help='报告类型 (daily/weekly)')
     
     # search 命令
     search_parser = subparsers.add_parser('search', help='搜索会议')

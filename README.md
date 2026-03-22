@@ -60,18 +60,164 @@ print(f"提取到 {len(result['action_items'])} 个任务")
 
 ### 命令行工具
 
+#### 1. 处理会议
+
 ```bash
 # 处理会议文件
-python src/cli.py process -f meeting.txt -t "周会" -o output.md
+python src/cli.py process -f examples/demo_meeting.txt -t "周会" -o output.md
 
+# 交互式输入（不带 -f 参数）
+python src/cli.py process -t "项目讨论会"
+```
+
+**参数说明：**
+- `-f, --file`: 会议内容文件路径
+- `-t, --title`: 会议标题
+- `-p, --participants`: 参会人员（逗号分隔）
+- `-o, --output`: 输出文件路径
+- `--provider`: LLM 提供商 (rule_based/openai/anthropic)
+
+#### 2. 查看会议列表
+
+```bash
+# 列出所有会议
+python src/cli.py list
+
+# 限制显示数量
+python src/cli.py list -n 10
+```
+
+#### 3. 查看会议详情
+
+```bash
+# 显示指定会议的详细信息
+python src/cli.py show mtg_20240321103045
+```
+
+#### 4. 任务管理
+
+```bash
 # 查看待处理任务
 python src/cli.py tasks --status pending
 
-# 生成周报
-python src/cli.py report -o weekly.md
+# 查看所有任务
+python src/cli.py tasks --status all
+
+# 查看逾期任务
+python src/cli.py tasks --status overdue
 
 # 标记任务完成
 python src/cli.py complete task_xxx
+```
+
+#### 5. 生成报告
+
+```bash
+# 生成周报（默认）
+python src/cli.py report
+
+# 生成周报并保存到文件
+python src/cli.py report -o weekly.md
+
+# 生成日报
+python src/cli.py report --type daily
+
+# 生成日报并保存
+python src/cli.py report --type daily -o daily.md
+```
+
+#### 6. 搜索会议
+
+```bash
+# 搜索包含关键词的会议
+python src/cli.py search "产品规划"
+```
+
+#### 7. 删除会议
+
+```bash
+# 删除指定会议
+python src/cli.py delete mtg_20240321103045
+```
+
+#### 8. 查看帮助
+
+```bash
+# 查看所有命令
+python src/cli.py --help
+
+# 查看具体命令帮助
+python src/cli.py process --help
+```
+
+---
+
+## 💡 完整使用示例
+
+### 示例 1：从会议记录到任务追踪
+
+```bash
+# 1. 准备会议内容文件
+cat > my_meeting.txt << 'EOF'
+会议：产品迭代规划会
+参会：Alice, Bob, Charlie
+
+讨论内容：
+1. 确定了下周发布 v2.0 版本
+2. Alice 负责完成登录页面 UI，截止日期 3月25日
+3. Bob 负责修复支付 bug，优先级高
+4. Charlie 准备发布文档
+5. 下次会议定在 3月27日 14:00
+EOF
+
+# 2. 处理会议
+python src/cli.py process -f my_meeting.txt -t "产品迭代规划会" -o meeting_notes.md
+
+# 3. 查看生成的任务
+python src/cli.py tasks --status pending
+
+# 4. 任务完成后标记
+python src/cli.py complete task_20240320_xxx
+```
+
+### 示例 2：批量处理多个会议
+
+```bash
+# 处理 examples 目录下的示例会议
+python src/cli.py process -f examples/demo_meeting.txt
+
+# 查看所有会议
+python src/cli.py list
+
+# 生成周报汇总
+python src/cli.py report -o weekly_report.md
+```
+
+### 示例 3：作为 Python 模块使用
+
+```python
+import sys
+sys.path.insert(0, 'src')
+
+from index import GCCMeetingSkill
+
+# 初始化 Skill
+skill = GCCMeetingSkill()
+
+# 处理会议
+result = skill.process_meeting(
+    content="会议内容...",
+    title="周会",
+    participants=["Alice", "Bob"]
+)
+
+print(f"会议ID: {result['meeting_id']}")
+print(f"提取任务: {len(result['action_items'])} 个")
+
+# 获取任务列表
+tasks = skill.get_tasks(status="pending")
+for task in tasks['tasks']:
+    print(f"- {task['description']} ({task['owner']})")
 ```
 
 ---

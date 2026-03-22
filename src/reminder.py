@@ -166,8 +166,7 @@ class ReminderSystem:
         else:
             report += "（无）\n"
         
-        report += f"\n## 🔔 即将到期 ({len(reminders['due_soon'])})
-"
+        report += f"\n## 🔔 即将到期 ({len(reminders['due_soon'])})\n"
         if reminders["due_soon"]:
             for task in reminders["due_soon"]:
                 days = task.days_until_deadline()
@@ -176,16 +175,14 @@ class ReminderSystem:
         else:
             report += "（无）\n"
         
-        report += f"\n## ⚠️ 已逾期 ({len(reminders['overdue'])})
-"
+        report += f"\n## ⚠️ 已逾期 ({len(reminders['overdue'])})\n"
         if reminders["overdue"]:
             for task in reminders["overdue"]:
                 report += f"- {task.description} ({task.owner or '未分配'})\n"
         else:
             report += "（无）\n"
         
-        report += f"\n## 📊 本周任务 ({len(reminders['this_week'])})
-"
+        report += f"\n## 📊 本周任务 ({len(reminders['this_week'])})\n"
         if reminders["this_week"]:
             for task in reminders["this_week"]:
                 report += f"- {task.description} ({task.owner or '未分配'})\n"
